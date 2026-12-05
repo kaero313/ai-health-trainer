@@ -1,14 +1,14 @@
-# AI Health Trainer - Design System (초안)
+# AI Health Trainer - Design System
 
-> **상태:** 부분 확정. §19의 결정 10개는 2026-09-26에 사용자가 확정했다. 나머지 값(토큰 세부, 스케일, 컴포넌트 규칙)은 Theme Preview로 확인한 뒤 확정한다. 확정 전에는 이 문서를 근거로 실제 화면을 고치지 않는다.
+> **상태:** 적용 완료(2026-11-27). 앱의 모든 화면이 이 문서의 체계로 그려지고, 옛 Neo 위젯과 정적 토큰(`lib/core/theme/`)은 지웠다. 화면 모드는 System·Light·Dark를 고를 수 있다. §19의 결정 10개는 2026-09-26에 사용자가 확정했다.
 > **대상:** lead·frontend 역할과 사용자 본인
 > **범위:** 기능, 화면 정보 구조, 사용자 플로우는 유지하고 시각 체계만 바꾼다.
 > **근거:**
 > - `screenshots/2026-09-25/` 캡처 26장(390폭, 다크)
 > - `frontend/lib/` 코드
 > - `shadcn_ui 0.57.1` 소스(Flutter 3.41.9)
-> **관계:** 현재 구현 기준 문서는 `docs/FLUTTER_UI_DESIGN.md`이고, 이 문서는 옮겨 갈 목표다. 확정되면 `FLUTTER_UI_DESIGN.md`를 이 문서 기준으로 다시 쓴다.
-> **Last updated:** 2026-10-03
+> **관계:** 이 문서가 화면 디자인의 기준이다. `docs/FLUTTER_UI_DESIGN.md`는 옛 Neo 체계 기록이고, 라우트·화면 흐름 표만 참고로 남아 있다.
+> **Last updated:** 2026-11-27
 
 ---
 
@@ -193,6 +193,7 @@ Sora와 Hanken Grotesk는 새 스케일에서 쓰지 않는다. asset 제거는 
   - 숫자와 그 단위는 한 단계다. 값이 없을 때 그 자리에 쓰는 muted 문구("기록 없음")도 같은 단계다.
   - `caption`(12)과 `numSmall`(13)은 같은 "작은 글자" 단계다. 차트 축과 진행 바 라벨·값이 여기에 든다.
   - 화면 대표 카드(안쪽 여백 20) 1개만 4단계까지 쓴다. 예: 오늘의 진행 = 제목, 링 중앙 수치, 열량 수치+단위, 작은 글자.
+- 한글 문장은 단어 중간에서 줄을 바꾸지 않는다. Flutter는 한글 음절 사이에서도 줄을 바꾸므로("됐습니/다") 여러 줄이 될 수 있는 제목과 안내 문장은 `keepAll()`(`lib/core/design_system/keep_all.dart`)을 거쳐 그리고, `semanticsLabel`에는 원문을 넘긴다(2026-11-27). 테스트에서 이런 문장을 찾을 때는 `find.text(keepAll('...'))`를 쓴다.
 
 ---
 
@@ -484,34 +485,36 @@ Sora와 Hanken Grotesk는 새 스케일에서 쓰지 않는다. asset 제거는 
 
 ## 16. Custom Widget 목록
 
-2026-10-04에 Dashboard에 필요한 템플릿을 `frontend/lib/shared/design_system/`에 구현했다(`design_system.dart`가 전부 export한다). 세부 값은 §24에 있다. 아래 표에서 구현된 위젯은 이름 옆에 ✓를 붙였다.
+2026-10-04에 Dashboard에 필요한 템플릿을 `frontend/lib/shared/design_system/`에 구현했다(`design_system.dart`가 전부 export한다). 2026-11-24에 화면 전환 기반으로 여러 화면이 함께 쓸 템플릿 5개를 더했다. 한 화면에서만 쓰는 템플릿은 그 화면을 옮길 때 만든다. 세부 값은 §24에 있다. 아래 표에서 구현된 위젯은 이름 옆에 ✓를 붙였다.
 
 | 위젯 | 역할 | 구성 | 대체하는 현재 위젯 |
 |---|---|---|---|
 | `AppScaffold` ✓ | 탭·상세 화면 뼈대, safe area, 스크롤, 당겨서 새로고침 | Material `Scaffold` | `NeoPage`, 상세 화면 Scaffold 패턴 |
 | `AppHeader` ✓ | Root / Detail 헤더 | `ShadIconButton` | `NeoTopBar` |
 | `AppBottomNav` ✓ | 붙은 하단 5탭 | Custom | `MainShell._NavItem` |
-| `BottomActionBar` | 하단 고정 Primary | `ShadButton` | `NeoBottomActionBar`(모양만 새 토큰으로) |
-| `SectionHeader` | 섹션 제목 + Link 액션 | `ShadButton.link` | `NeoSectionHeader` |
-| `MetricTile` | 라벨 + 숫자 + 단위 + 변화량 | `ShadCard` | `NeoMetricTile` |
-| `ListRow` | 아이콘·제목·부제·값·chevron 행 | Custom | 통계 리스트, 식단 기준 관리 행 |
+| `AppBottomActionBar` ✓ | 하단 고정 Primary(저장 중·오류 문구 포함) | `ShadButton` | `NeoBottomActionBar` |
+| `SectionHeader` ✓ | 카드 밖 섹션 제목 + Link 액션 | `ShadButton.link` | `NeoSectionHeader` |
+| `MetricTile` ✓ | 라벨 + 숫자 + 단위 + 배지(변화량) | `ShadCard` | `NeoMetricTile` |
+| `AppListCard` ✓ / `ListRow` ✓ | List 카드(제목 + 구분선으로 이은 행), 아이콘·제목·부제·값·chevron 행 | `ShadCard` + Custom | 통계 리스트, 식단 기준 관리 행 |
 | `ProgressRing` ✓ | 하루 목표 진행 링 | `CustomPaint` | `NeoRing`, `CalorieRing` |
 | `MacroBar` ✓ | 매크로 라벨·값·진행 바 | `ShadProgress` | `NutrientBar` |
 | `TrendLineChart` ✓ | 체중·열량·영양소 추이(축·범례·툴팁 규칙 내장) | `fl_chart` | `NeoLineChart`, 월간 차트 |
 | `WeekConsistency` ✓ | 요일별 운동·식단 달성 격자 + 범례 | Custom | `_ConsistencyBar` |
-| `DateStepper` | 날짜·월 이동 | `ShadIconButton` | 플랜 날짜 헤더, 월간 헤더 |
-| `FilterChipBar` | 가로 스크롤 선택 칩 | Custom | 근육군 필터 |
-| `MealTimeline` | 식사 순서 타임라인 | Custom | 식단 타임라인 |
-| `SetTable` | 세트·횟수·중량 표 | Custom(tabular 숫자) | 플랜 세트 목록 |
-| `TagInput` | 알레르기·선호 식품 입력 | `ShadInput` + `ShadBadge` | 프로필 태그 편집 |
+| `DateStepper` ✓ | 날짜·월 이동 | `ShadIconButton` | 플랜 날짜 헤더, 월간 헤더 |
+| `FilterChipBar` ✓ | 가로 스크롤 선택 칩 | Custom | 근육군 필터 |
+| `MealTimeline` ✓ (식단 폴더) | 식사 순서 타임라인(List 카드 한 장, 아침→간식) | `AppListCard` | 식단 타임라인 |
+| `SetTable` ✓ (운동 폴더) | 세트·횟수·중량 표 | Custom(tabular 숫자) | 플랜 세트 목록 |
+| `TagInput` ✓ (프로필 폴더) | 알레르기·선호 식품 입력 | `ShadInput` + `ShadBadge` | 프로필 태그 편집 |
 | `AiCoachCard` ✓ | AI 진입 카드(화면당 1개) | `ShadCard` + `ShadButton` | 홈·플랜·식단 AI 카드 |
-| `AppSelectField` | 전체 폭 선택 칸(§10의 `minWidth` 처리 내장) | `ShadSelectFormField` | `DropdownButtonFormField` |
+| `AppSelectField` ✓ | 전체 폭 선택 칸(§10의 `minWidth` 처리 내장) | `ShadSelectFormField` | `DropdownButtonFormField` |
+| `AppTextField` ✓ | 라벨·도움말·오류(테두리 + 문구 + 아이콘)·단위 접미사·오른쪽 동작 버튼이 있는 입력 칸 | `ShadInputFormField` | `TextField` + `InputDecoration` |
 | `AppCard` ✓ / `AppCardAction` ✓ | 카드 한 가지 모양(선택적 헤더·trailing, `emphasis` 여백 20), 카드 헤더 Ghost 이동 액션 | `ShadCard`, `ShadButton.ghost` | `NeoGlassCard` |
 | `NavRowCard` ✓ | 아이콘 타일 + 제목 + 부제 + chevron, 카드 전체가 눌림 | `AppCard` | 월간 리포트 보기 버튼, 식단 기준 관리 행 |
 | `AppBadge` ✓ / `AppLegendDot` ✓ | 중립·외곽선·상태 배지(아이콘 16 + caption), 범례 점 | `ShadBadge` | `NeoInfoChip` |
-| `SourceList` | 검증된 AI 출처 목록 | `ShadBadge` | `_SourcesView` |
+| `SourceList` ✓ | 검증된 AI 출처 목록 | `ShadBadge` | `_SourcesView` |
 | `EmptyState` / `Skeleton` ✓ | 빈 상태, 로딩 | Custom | `NeoStateCard`, `Shimmer` |
-| `PhotoPicker` | 스캔 사진 선택 영역 | Custom | 스캔 화면 카드 |
+| `DietPhotoPicker` ✓ (식단 폴더) | 스캔 사진 선택 영역 | Custom | 스캔 화면 카드 |
+| `AppSegmentedControl` ✓ | 세그먼트 선택(§11-3) | Custom | 화면 모드 선택. 채팅 맥락 선택은 같은 모양의 채팅 전용 위젯 |
 
 ---
 
@@ -534,8 +537,8 @@ Sora와 Hanken Grotesk는 새 스케일에서 쓰지 않는다. asset 제거는 
   - `widgets/`: 카드.
 - 렌더 이미지: `screenshots/redesign/2026-10-04/dashboard-*.png`. 실제 셸(`MainShell`) 안에서 테스트 데이터로 그렸다.
 - 이번 단계에서 정한 것:
-  - **테마:** 앱 루트(`main.dart`)를 `ShadApp.custom`으로 감싸 `ShadTheme`을 앱 전체에 둔다. 옮기지 않은 화면은 MaterialApp의 옛 `AppTheme`을 그대로 쓴다. 옛 화면이 Dark 전용이라 지금은 **Dark로 고정**한다. System·Light와 Appearance 설정(§19-10)은 화면 전환이 더 진행된 뒤 연다.
-  - **하단 탭:** 다섯 탭이 함께 쓰는 셸(`MainShell`)의 옛 떠 있는 탭을 그대로 둔다. `AppBottomNav`로 바꾸는 일은 다른 탭에도 영향이 있어 따로 한다.
+  - **테마:** 앱 루트(`main.dart`)를 `ShadApp.custom`으로 감싸 `ShadTheme`을 앱 전체에 둔다. 처음에는 옛 화면 때문에 Dark로 고정했고, 2026-11-27에 모든 화면을 옮긴 뒤 System·Light·Dark를 열었다(§18).
+  - **하단 탭:** 처음에는 셸(`MainShell`)의 옛 떠 있는 탭을 그대로 두었다. 2026-11-24에 전환 기반으로 `AppBottomNav`로 바꿨다(§24). 옮기지 않은 화면은 새 탭 위로 내용이 끝난다(`screenshots/redesign/2026-11-24/shell-*.png`).
   - **영양 카드:** 옛 화면에서 카드를 누르면 식단 탭으로 갔다. 이 이동을 지키려고 헤더에 `AppCardAction` "보기"를 두었다(목업에도 반영).
   - **체중 추이:** 지난 30일을 보인다. 이를 위해 `recentWeightHistoryProvider`가 3개월치를 받고 화면에서 30일로 자른다. 옛 화면은 이번 달 기록만 보였다.
   - **목표 초과:** 섭취가 목표를 넘으면 링 아래 배지 줄에 warning 배지("315kcal 초과")를 보인다(§12-4). 목표가 없으면 링 중앙은 `--`, 라벨은 "목표 없음"이다.
@@ -589,29 +592,65 @@ Sora와 Hanken Grotesk는 새 스케일에서 쓰지 않는다. asset 제거는 
 3. AI 코치 Primary 버튼
 4. 하단 탭 선택 표시
 
+### 17-1. 인증 화면 적용 (2026-11-27)
+
+시작·온보딩·로그인·회원가입 화면을 새 체계로 옮겼다. 렌더 이미지는 `screenshots/redesign/2026-11-27/`에 있다(Dark·Light, 오류 상태 포함).
+
+- **뼈대(`auth_layout.dart`):** `background` 바탕, 가운데 정렬 스크롤, 좌우 20, 최대 폭 420. 예전 배경 사진과 어둡게 덮는 막은 없앴다(§19-3).
+- **브랜드:** 원형 마크(`primaryMuted` 면 + `primary` heartPulse, glow 없음)와 워드마크(`heading` `primary`). §3-4의 브랜드 표기 예외라 이 화면들에서만 primary를 쓴다. 스플래시는 마크 72 + `display` 워드마크를 가운데에 둔다.
+- **폼:** 카드 없이 바탕 위에 둔다. 제목 `display` + 부제 `body` muted, 제목 블록과 첫 칸 사이 32, 칸 사이 16, 마지막 칸과 버튼 사이 24. 입력은 `AppTextField`, 비밀번호 보기는 오른쪽 동작 버튼(46, 스크린리더 "비밀번호 표시"/"숨기기")이다. 회원가입 비밀번호 칸은 규칙을 도움말로 먼저 보이고, 어기면 같은 자리에 오류가 대신 나온다.
+- **제출:** 전체 폭 Primary. 진행 중에는 라벨 자리에 16 인디케이터를 두고 흐려지지 않으며, 스크린리더는 "로그인 중"·"가입 중"으로 읽는다. 서버 오류는 버튼 위에 circle-x + `bodySmall` `error` 한 줄이다.
+- **전환 링크:** "처음이신가요? 회원가입"처럼 muted 안내 + Link 버튼(`primary`, 텍스트 링크).
+- **온보딩:** 콘텐츠 사진은 유지한다(§19-3 예외). 사진은 반경 12 + 1px `border`이고, 글(`caption` muted 분류, `title` 제목, `body` muted 설명)은 사진 아래에 둔다(§21-3: 사진 위에 글을 얹거나 어둡게 덮지 않는다). 쪽 표시는 선택 24×8 `primary`, 나머지 8×8 `muted`이고 스크린리더는 "3쪽 중 1쪽"으로 읽는다. 건너뛰기는 Ghost다.
+- **스플래시 진행 표시:** `ShadProgress` 불확정 막대.
+- 버튼 라벨은 두 모드 모두 600이다. Dark Primary(밝은 면 + 어두운 글자)의 라벨이 더 가늘어 보이는 것은 같은 굵기의 착시이고 코드 차이는 없다(2026-11-27 확인).
+
 ---
 
-## 18. 테마 구현 구조 (확정 후 작업)
+### 17-2. 나머지 화면 적용 (2026-11-27)
+
+식단·운동·프로필·월간 리포트·채팅 화면을 옮겼다. 렌더 이미지는 `screenshots/redesign/2026-11-27/`(`diet-*`, `exercise-*`, `profile-*`, `monthly-*`, `chat-*`, Dark·Light)에 있다. 데이터 연결(provider·repository·API·라우트)은 바꾸지 않았다.
+
+공통으로 지킨 것:
+- 탭 루트(식단 플래너, AI 식단 스캔, 운동 플랜, 신체 통계)는 `AppHeader.root`, 상세·입력 화면은 `AppHeader.detail`이다. 뒤로가기는 옛 동작(pop할 수 없으면 `/dashboard`)을 그대로 둔다.
+- 입력 화면의 저장은 `AppBottomActionBar`이고 키보드 위로 올라온다. 입력은 `AppTextField`, 선택은 `AppSelectField`다.
+- 화면당 Primary 1개, AI 진입 1개(§19-8). 장식용 사진(`NeoAssetImage`의 운동·배경 사진)은 지웠고, 사용자가 고른 음식 사진은 덮개 없이 반경 12 + 1px `border`로 보인다.
+- 로딩은 `SkeletonBlock`(`shimmer` 패키지 제거), 오류는 `ErrorState`, 빈 상태는 `EmptyState`. AI 출처는 `SourceList`이고 없으면 "확인된 출처가 없습니다"를 보인다.
+
+일부러 바꾼 동작·문구(사용자 확인 대상):
+- **식단 플래너:** 날짜 칩 대신 `DateStepper`이고 좌우 버튼으로 하루씩 옮긴다(새 동작, 범위는 날짜 선택기와 같다). 하단 "AI 추천" 버튼을 없애 AI 진입을 AI 코치 카드 하나로 줄였고, "식단 추가"는 Outline으로 내렸다. 식단 기록 삭제 아이콘은 ⋮에서 휴지통으로 바꿨다(누르면 바로 삭제되는 동작은 그대로).
+- **식단 추가:** 소개 카드를 없애고 "음식 DB에서 찾아 줍니다"를 음식명 칸 도움말로 옮겼다. 저장 바는 키보드에 가리지 않게 본문 끝에 둔다.
+- **AI 식단 추천:** 남은 영양소 값이 없으면 0 대신 "--"다.
+- **운동 플랜:** "코치에게 질문"(채팅) 진입과 같은 이동을 반복하던 버튼("AI 추천" 링크, 하단 버튼 줄, 빈 상태의 "운동 추가")을 없앴다. 기록 추가는 세션 카드의 "운동 기록 시작"(Primary), 추천은 AI 운동 코치 카드의 Outline "루틴 추천"이다.
+- **신체 통계:** "프로필 수정" Primary를 개인화 카드 헤더의 `AppCardAction` "수정"으로 옮겨 이 화면에는 Primary가 없다. 체중 기록이 1건이면 추이 대신 안내 문구다. 맨 아래에 화면 모드 카드(§18)가 있다.
+- **프로필 입력:** 숫자 칸 라벨이 항상 보이고 단위가 칸 안에 붙는다. 태그는 배지 전체를 눌러 지운다(옛 Chip은 x만 눌렸다).
+- **월간 리포트:** 일별 열량은 선에서 막대(`chartKcal`)로 바꿨다. "평균 영양 섭취" 카드는 각 차트 위 핵심 수치("기록한 날 평균")로 옮겼다. 기록이 1개인 추이는 안내 문구다. 차트는 x축이 1일~말일인 기능 전용 차트다(`TrendLineChart`는 값을 순번 간격으로 놓아 날짜 간격이 사라진다).
+- **AI 채팅:** 맥락 선택은 세그먼트, 사용자 말풍선은 `secondary` 면, AI 말풍선은 `card` 면 + 1px `border`다. 응답 대기 표시는 점 애니메이션 없이 고정 문구다. 출처는 3개까지 보이고 나머지는 "+N"이다.
+
+공통으로 올릴 후보(지금은 기능 폴더 안에 있다):
+- 키보드 위로 올라오는 하단 바가 있는 입력 화면 뼈대. 프로필(`_EditPage`)·운동(`ExerciseDetailScaffold`)·식단이 각자 같은 처리를 한다.
+- 입력 칸 모양의 읽기 전용 날짜 칸(식단 `DietDateField`, 운동 날짜 칸), 버튼 위 한 줄 오류(`AuthErrorLine`·`DietErrorLine`).
+- 날짜 x축 선 차트·일별 막대 차트(월간), `AiCoachCard`의 Outline 변형(운동).
+
+## 18. 테마 구현 구조
 
 - **토큰의 단일 원본:**
-  - `lib/core/theme/` 아래에 Light·Dark 토큰 정의를 한 곳에 둔다.
-  - 여기서 `ShadThemeData`(색, `ShadTextTheme`, 반경, 버튼 크기 테마)와 Material `ThemeData`(`materialThemeBuilder`)를 만든다.
-- **토큰을 읽는 방법:** 위젯은 `ShadTheme.of(context)`와 확장 getter로 토큰을 읽는다. 정적 `AppColors`·`AppTypography` 직접 참조는 전환이 끝나면 없앤다.
+  - `lib/core/design_system/`(`app_tokens.dart`, `app_text_styles.dart`, `app_shad_theme.dart`)에 Light·Dark 토큰과 `ShadThemeData`를 둔다.
+  - Material `ThemeData`는 `ShadApp.custom`이 같은 토큰에서 만든다. 앱은 `MaterialApp(theme: Theme.of(context))`로 받아 날짜 선택·스낵바 같은 Material 위젯도 같은 색을 쓴다.
+- **토큰을 읽는 방법:** 위젯은 `ShadTheme.of(context)`와 확장 getter로 토큰을 읽는다. 옛 정적 `AppColors`·`AppTypography`(`lib/core/theme/`)는 2026-11-27에 지웠다.
 - **ThemeMode:**
   - System·Light·Dark 세 가지이고 기본값은 System이다(확정 §19-10).
   - Riverpod provider가 들고, `shared_preferences`에 저장하며, 루트 앱이 `themeMode`로 받는다.
-  - 선택 UI는 설정 또는 프로필 화면의 **Appearance** 영역에 둔다(확정 §19-10). 설정 화면이 없으므로 프로필 화면에 영역을 두는 것이 기본안이다.
+  - 구현(2026-11-27): `lib/core/design_system/app_theme_mode.dart`의 `appThemeModeProvider`. `main()`이 runApp 전에 저장값을 읽어 `initialThemeModeProvider`로 넘기므로 첫 화면부터 저장된 모드로 그린다.
+  - 선택 UI는 신체 통계(프로필) 화면 맨 아래의 화면 모드 카드(`lib/features/settings/presentation/appearance_card.dart`)다. 시스템·라이트·다크 세그먼트이고, 프로필이 있는 데이터 상태에서만 보인다.
 - **폰트:**
   - Noto Sans KR(앱 asset `NotoSansKR`)과 Geist(`packages/shadcn_ui/Geist`)는 둘 다 가변 폰트다.
   - `fontWeight`와 함께 `fontVariations: [FontVariation.weight(...)]`를 지정해 굵기가 실제로 적용되게 한다. 현행 캡처에서 한글 제목이 가늘게 보이는 원인 후보다.
-- **테스트:** 위젯 테스트 공통 래퍼가 `ShadTheme`을 주입하고, Light·Dark 두 번 렌더링한다.
-- **전환 순서(제안):**
-  1. 테마 기반(토큰·루트·ThemeMode·테스트 래퍼)
-  2. 로그인·회원가입
-  3. Dashboard
-  4. 나머지 탭
-  5. 입력·AI 화면
-  6. 옛 `neo_widgets.dart`·정적 토큰 제거
+- **테스트:** 위젯 테스트 공통 래퍼가 `ShadTheme`을 주입하고, Light·Dark 두 번 렌더링한다. 구현은 `frontend/test/support/design_system_host.dart`다.
+  - `designSystemHost`: 앱 루트와 같은 구성(`ShadApp.custom` + MaterialApp)으로 띄운다. Dark는 지금 앱처럼 옛 `AppTheme`을 쓰고, Light는 ShadApp이 토큰에서 만든 Material 테마를 쓴다.
+  - `pumpHost`: 띄운 뒤 한 프레임 더 진행한다. 앱 뼈대가 준비된 다음 프레임에 화면이 나온다.
+  - `testWidgetsInBothModes`: 같은 검사를 Light·Dark에서 한 번씩 돌린다.
+- **전환 기록:** 테마 기반 → Dashboard(2026-10-04) → 하단 탭·공통 템플릿(2026-11-24) → 인증 화면 → 나머지 탭·입력·AI 화면 → 옛 `neo_widgets.dart`·`lib/core/theme/`·`shimmer` 제거와 Light·System 열기(2026-11-27).
 
 ---
 
@@ -756,6 +795,18 @@ Sora와 Hanken Grotesk는 새 스케일에서 쓰지 않는다. asset 제거는 
 | `ErrorState` | 카드 없이 Alert(아이콘 20) + 전체 폭 Outline "다시 시도"(rotate 아이콘), 사이 12 |
 | `AiCoachCard` | sparkles 아이콘 타일, 아이콘과 제목 사이 12, 제목과 설명 사이 4 |
 | `NavRowCard` | 글자와 chevron 사이 8, 눌림은 애니메이션 없이 accent 면 |
+| `AppBottomNav`(셸) | 실제 앱 셸(`MainShell`)이 쓴다. 탭 항목은 `MainShell.navItems`(Lucide house·chartLine·dumbbell·utensils·scanLine) 하나를 목업과 함께 쓴다 |
+| `AppBottomActionBar` | `background` 면 + 위 1px `border`, 버튼 위아래 12·좌우 20, 아래 safe area. 버튼은 전체 폭 Primary 48. 오류 문구는 버튼 위에 circle-x 16 + `bodySmall` `error`, 사이 8. 저장 중은 라벨 자리에 16 인디케이터, 흐려지지 않고 누름만 무시, 스크린리더 "[라벨] 중" |
+| `SectionHeader` | 왼쪽 `heading` `foreground`, 오른쪽 Link compact(보이는 높이 40, 누르는 영역 48, 좌우 8, `buttonCompact`). 카드 안 헤더 액션은 `AppCardAction`(Ghost)이고 이 위젯은 카드 밖에서만 쓴다 |
+| `AppListCard` / `ListRow` | 카드 여백 0에 행이 좌우 16을 가진다. 제목은 위 16·아래 4. 구분선 1px `border`, 좌우 16 들여쓰기. 행 최소 높이 56, 위아래 12, 아이콘 타일 40 + 12. 제목 `body` `cardForeground`, 부제 `bodySmall` muted. 값은 `body` 크기 Geist tabular이고, 값이 없다는 문구("기록 없음")는 muted. 눌리는 행만 chevron 20, 눌림은 카드 폭 전체 `accent`(카드 반경에 맞춰 자른다). 값이 있는 행은 스크린리더가 "제목, 값"으로 읽는다 |
+| `AppSelectField` | 라벨 항상 표시, 부모 폭을 `minWidth`로 넘겨 입력 칸과 같은 폭. 선택지는 `Map<값, 이름>` 순서대로 |
+| `AppTextField` | 라벨 항상 표시, 칸 아래는 도움말이나 오류 중 하나(오류가 이긴다). 오류는 `error` 테두리 + circle-x 16 + `bodySmall` `error`. 단위는 칸 안 오른쪽 `body` muted. 동작 버튼은 46×46(칸 높이 48 안), 아이콘 20 muted, 이때 칸 위아래 여백은 버튼이 채운다. 단위와 동작 버튼은 함께 쓰지 않는다 |
+| `MetricTile` | 카드 여백 16, `caption` muted 라벨 + 오른쪽 배지 1개, 라벨 아래 8에 `numLarge` 값 + 4 + `body` muted 단위. 값이 없으면 `--`(muted) + "기록 없음"이고 단위는 숨긴다 |
+| `DateStepper` | 좌우 Ghost 아이콘 버튼 48(chevron 20), 가운데 선택적 `caption` muted + `heading` 날짜. 가운데를 누르면 날짜 선택(onTapLabel, 최소 높이 48). 이동할 수 없는 방향은 null로 비활성 |
+| `FilterChipBar` | 칩 보이는 높이 36, 누르는 영역 48, 반경 full, 좌우 12, 사이 8. 선택은 `primaryMuted` 면 + `primary` `bodySmall` 600, 나머지는 1px `border` + `foreground` 400. 값 null은 "전체" 칩 |
+| `SourceList` | badgeCheck 16 + `caption` muted 제목("검증된 출처"), 아래 8에 `AppBadge.outline`(fileText 아이콘) 묶음, 사이 8. `maxVisible`을 넘는 출처는 "+N" 중립 배지(스크린리더 "출처 N개 더 있음"). 출처가 없으면 "확인된 출처가 없습니다"(§21-2). 강조색을 쓰지 않는다 |
+| `AppSegmentedControl` | 트랙 `muted`, 반경 12, 높이 48(위아래 4 + 항목 40). 선택 항목은 `card` 면 + 1px `border`, 반경 8, `bodySmall` 600 `foreground`. 나머지는 `mutedForeground` 400. 선택 표시는 150ms. 스크린리더는 선택 상태와 상호 배타 그룹을 알린다 |
+| 비활성 버튼 | shadcn 버튼은 `onPressed`가 null이어도 `enabled`로만 흐린 모양(0.5)을 정한다. 템플릿과 화면은 `enabled: onPressed != null`처럼 함께 넘긴다 |
 | 숫자 표기 | `formatNumber`가 로케일 데이터 없이 1,185처럼 천 단위 구분 기호를 붙인다. 숫자와 단위는 같은 기준선에 4 간격 |
 
 ### 24-1. Dashboard 화면 규칙(목업에서 정함)

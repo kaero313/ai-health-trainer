@@ -114,8 +114,8 @@ Common error codes:
 
 - Flutter + Riverpod + GoRouter + Dio 구조를 유지한다.
 - 사용자 대면 문구는 한국어로 작성한다.
-- 디자인은 다크 모드 기반, Material 3 톤, `frontend/lib/core/theme/`의 색·간격과 `frontend/lib/shared/widgets/neo_widgets.dart` 공통 위젯을 따른다. 세부 기준은 `docs/FLUTTER_UI_DESIGN.md`다.
-- shadcn_ui 기반 새 디자인 시스템은 `docs/DESIGN_SYSTEM.md`가 목표 문서이고 토큰은 `frontend/lib/core/design_system/`에 있다. 이 작업에는 `shadcn-ui-flutter` 스킬을 쓴다. 기존 화면을 새 체계로 옮기는 작업은 사용자가 지시할 때만 한다.
+- 디자인은 shadcn_ui 기반 디자인 시스템을 따른다. 기준 문서는 `docs/DESIGN_SYSTEM.md`, 토큰과 테마는 `frontend/lib/core/design_system/`, 공통 템플릿은 `frontend/lib/shared/design_system/`(`design_system.dart`가 export)이다. 이 작업에는 `shadcn-ui-flutter` 스킬을 쓴다.
+- 화면 모드는 System·Light·Dark이고 기본값은 System이다. 새 화면은 토큰(`ShadTheme.of(context)`)만 쓰고 두 모드를 모두 확인한다. 위젯 테스트는 `frontend/test/support/design_system_host.dart`의 `designSystemHost`·`testWidgetsInBothModes`로 두 모드를 돈다.
 - UI 변경 후 `python scripts/verify.py --frontend`를 돌리고 브라우저에서 실제 화면을 확인한다. 테스트 통과와 스크린샷은 화면 품질의 증거가 아니므로, 사람이 확인할 화면·상태를 보고에 적는다.
 - 로그인 화면에는 테스트 계정 기본값이 없다. 로컬 개발 계정은 `docker compose exec backend python scripts/create_admin.py`로 만들고, 비밀번호는 `ADMIN_PASSWORD` 환경변수로 주거나 스크립트가 무작위로 만들어 한 번 출력한다.
 
