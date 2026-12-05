@@ -68,7 +68,8 @@ docs/
 ├── API_SPECIFICATION.md   ← API 엔드포인트 상세 명세
 ├── AI_RAG_STRATEGY.md     ← AI 모델 호출 방법 및 RAG 설계
 ├── DEVELOPMENT_GUIDE.md   ← 코딩 컨벤션, 구조, 실행 방법
-├── FLUTTER_UI_DESIGN.md   ← 화면별 UI/UX 설계, 디자인 시스템
+├── DESIGN_SYSTEM.md       ← Flutter 디자인 시스템(shadcn_ui 토큰·템플릿·화면 적용안)
+├── FLUTTER_UI_DESIGN.md   ← 옛 Neo 디자인 기록, 라우트·화면 흐름
 └── DEPLOYMENT.md          ← Docker/배포 설정
 ```
 

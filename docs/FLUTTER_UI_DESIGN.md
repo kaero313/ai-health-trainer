@@ -1,11 +1,13 @@
 # AI Health Trainer - Flutter UI 디자인 기준
 
-> **이 문서의 목적:** Flutter 화면을 만들거나 고칠 때 따르는 디자인 토큰·공통 위젯·화면 패턴 기준.
+> **이 문서는 옛 기준이다(2026-11-27).** 앱의 모든 화면은 `docs/DESIGN_SYSTEM.md`의 shadcn_ui 체계로 옮겨졌고, 이 문서가 설명하는 `lib/core/theme/`와 `neo_widgets.dart`는 지웠다. 새 작업은 `DESIGN_SYSTEM.md`를 따른다. 이 문서는 옛 Neo 체계의 기록과 라우트·화면 흐름 참고용으로만 남긴다.
+>
+> **이 문서의 목적(옛):** Flutter 화면을 만들거나 고칠 때 따르는 디자인 토큰·공통 위젯·화면 패턴 기준.
 > **대상:** lead·frontend 역할(Claude Code·Codex)과 사용자 본인
 > **기준 코드:** `frontend/lib/core/theme/`, `frontend/lib/shared/widgets/neo_widgets.dart`, `frontend/lib/core/router/`. 문서와 코드가 다르면 코드가 맞고, 이 문서를 고친다.
 > **디자인 출처:** Stitch `Kinetic Cybernetics` 레퍼런스(2026-07 적용). 적용 과정과 수용 검증은 `docs/UI_MOBILE_ACCEPTANCE_REPORT.md`에 있다.
 > **Last updated:** 2026-09-25
-> **다음 디자인 시스템:** shadcn_ui 기반 Light/Dark 설계는 `docs/DESIGN_SYSTEM.md`에 있다. 홈 탭(Dashboard)은 2026-10-04에 새 체계로 옮겼다(`DESIGN_SYSTEM.md` §17). 나머지 화면은 사용자가 옮기라고 지시하기 전까지 이 문서(현행)를 따른다.
+> **전환 기록:** 홈 탭(2026-10-04), 하단 탭(2026-11-24), 나머지 화면(2026-11-27) 순서로 `DESIGN_SYSTEM.md` 체계로 옮겼다.
 
 2026-07 이전 설계(딥 네이비·그린 팔레트, Inter 폰트, 중앙 FAB 하단 바, 화면별 와이어프레임)는 폐기했다. 필요하면 `git log -- docs/FLUTTER_UI_DESIGN.md`로 이력을 본다.
 

@@ -25,7 +25,8 @@
 | `docs/RAG_CATALOG_CONTROL_PLANE.md` | 공식 URL catalog 변경 감지, plan/apply, section/chunk diff 운영 기준 |
 | `docs/RAG_SCHEDULER_REVIEW_REPORT.md` | 최신 scheduler review approval report |
 | `docs/RAG_CATALOG_REVIEW_REPORT.md` | 최신 catalog plan review approval report |
-| `docs/FLUTTER_UI_DESIGN.md` | Flutter 화면별 UI/UX 상세 설계 |
+| `docs/DESIGN_SYSTEM.md` | Flutter 디자인 시스템(토큰·템플릿·화면 적용안·결정 사항) |
+| `docs/FLUTTER_UI_DESIGN.md` | 옛 Neo 디자인 기록과 라우트·화면 흐름 |
 | `docs/UI_AI_INTEGRATION_VALIDATION_REPORT.md` | Stitch UI와 AI/RAG 생성 경로 통합 검증 결과 |
 | `docs/AI_INTEGRATION_VALIDATION.md` | API/AI/RAG 검증 run, 개인정보, cleanup 운영 기준 |
 | `docs/UI_MOBILE_ACCEPTANCE_REPORT.md` | 16개 Flutter route와 모바일 3개 viewport 수용 검증 결과 |
@@ -281,19 +282,19 @@ Known AI maintenance item:
 
 ## 7. Design Standard
 
-Detailed standard: `docs/FLUTTER_UI_DESIGN.md` (tokens, Neo widgets, screen patterns, known inconsistencies).
+Detailed standard: `docs/DESIGN_SYSTEM.md` (tokens, shadcn_ui templates, screen patterns, decisions). `docs/FLUTTER_UI_DESIGN.md` is the record of the old Neo system.
 
 Design direction:
 
 - Mobile-first
-- Dark mode only, Material 3 tone
-- Stitch `Kinetic Cybernetics` reference applied in 2026-07
+- System·Light·Dark theme modes (default System), shadcn_ui components, cyan primary
+- Redesigned from the 2026-07 Stitch `Kinetic Cybernetics` dark look to the shadcn_ui system in 2026-10~11
 - Dense but readable health dashboard, not a marketing landing page
 
 Important UI rules:
 
 - On-screen text is Korean.
-- Colors, type, and spacing come from `frontend/lib/core/theme/`; shared widgets come from `frontend/lib/shared/widgets/neo_widgets.dart`.
+- Colors, type, and spacing come from `frontend/lib/core/design_system/`; shared widgets come from `frontend/lib/shared/design_system/`.
 - Dashboard and tools should be information-first.
 - Do not fake health data; show `-- / 기록 없음` when a value is missing.
 - After UI changes, check the screen in the agent's browser tool (Codex Browser Use side panel or Claude Code browser tool).
