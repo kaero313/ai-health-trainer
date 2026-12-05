@@ -5,12 +5,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/design_system/app_shad_theme.dart';
-import 'package:frontend/core/theme/app_theme.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-/// ShadApp.custom 아래 MaterialApp으로 [child]를 띄운다.
-/// Dark는 지금 앱처럼 옛 AppTheme을, Light는 ShadApp이 토큰에서 만든 Material 테마를 쓴다
-/// (전환이 끝나 Light를 열 때의 구성).
+/// ShadApp.custom 아래 MaterialApp으로 [child]를 띄운다. 앱 루트와 같이
+/// Material 테마는 ShadApp이 같은 토큰에서 만든 것(Theme.of)을 쓴다.
 Widget designSystemHost(
   Widget child, {
   Brightness brightness = Brightness.dark,
@@ -26,7 +24,7 @@ Widget designSystemHost(
       themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       appBuilder: (BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: dark ? AppTheme.darkTheme : Theme.of(context),
+        theme: Theme.of(context),
         locale: const Locale('ko'),
         supportedLocales: const <Locale>[Locale('ko'), Locale('en')],
         localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
